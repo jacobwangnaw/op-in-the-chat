@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Bebo Surprise</title>
+<style>
+body{margin:0;font-family:Arial;background:#4da6ff;color:white;text-align:center;font-size:30px;overflow:hidden;}
+.container{padding:20px;}
+button{font-size:28px;padding:16px 40px;margin:12px;border-radius:14px;border:none;cursor:pointer;}
+.yes{background:#00cc66;color:white;}
+.no{background:#ff4d4d;color:white;}
+img.bg{position:fixed;width:140px;opacity:0.5;}
+#img1{top:10px;left:10px;}#img2{bottom:10px;right:10px;}#img3{top:10px;right:10px;}
+.heart{position:fixed;color:pink;font-size:24px;animation:float 6s linear infinite;}
+@keyframes float{0%{bottom:-20px;opacity:0;}50%{opacity:1;}100%{bottom:100%;opacity:0;}}
+.box{display:inline-block;width:120px;height:120px;background:#ffccff;margin:10px;border-radius:16px;line-height:120px;font-size:22px;color:#333;cursor:pointer;}
+.confetti{position:fixed;font-size:20px;animation:confettiFall 4s linear forwards;}
+@keyframes confettiFall{0%{top:-10%;opacity:1;}100%{top:110%;opacity:0;}}
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" src="music1.mp3" loop></audio>
+<audio id="popSound" src="pop.mp3"></audio>
+
+<img src="cinna1.jpeg" class="bg" id="img1">
+<img src="cinna2.jpeg" class="bg" id="img2">
+<img src="cinna3.png" class="bg" id="img3">
+
+<div class="container"><div id="screen"></div></div>
+
+<script>
+const bgMusic=document.getElementById('bgMusic');
+const popSound=document.getElementById('popSound');
+const screen=document.getElementById('screen');
+function pop(){popSound.currentTime=0;popSound.play();}
+
+// Floating hearts
+setInterval(()=>{
+  const h=document.createElement('div');
+  h.className='heart';
+  h.innerHTML='💖';
+  h.style.left=Math.random()*100+'%';
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+},800);
+
+// Confetti
+function launchConfetti(){
+  for(let i=0;i<60;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.innerHTML='🎉';
+    c.style.left=Math.random()*100+'%';
+    c.style.animationDuration=(2+Math.random()*2)+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000);
+  }
+}
+
+let qIndex=0;
+const questions=[
+ 'Do you love me, Bebo? 💖',
+ 'I love you so much you know that right? 🥺',
+ 'Are you happy with me? 😊',
+ 'Will you always stay with me? 💕'
+];
+
+function startSurprise(){bgMusic.play();pop();showQuestion();}
+
+function showQuestion(){
+ screen.innerHTML=`<h1>${questions[qIndex]}</h1>
+ <button class='yes' onclick='answerYes()'>YES</button>
+ <button class='no' onclick='answerNo()'>NO</button>`;
+}
+
+function answerYes(){pop();qIndex++; if(qIndex<questions.length){showQuestion();} else{tapGame();}}
+function answerNo(){pop();alert('No is not allowed 😜');}
+
+// Mini tap game
+let taps=0;
+function tapGame(){
+ taps=0;
+ screen.innerHTML=`<h1>Mini Game 🎯</h1><h2>Bebo, tap the heart 5 times!</h2><button class='yes' onclick='tapHeart()'>💖 TAP</button><h2 id='tapCount'>0 / 5</h2>`;
+}
+function tapHeart(){pop();taps++;document.getElementById('tapCount').innerText=taps+' / 5'; if(taps>=5){startCountdown(10, luckyIntro);}}
+
+function startCountdown(sec,cb){let c=sec;screen.innerHTML=`<h1>Countdown: ${c}</h1>`;const t=setInterval(()=>{c--;screen.innerHTML=`<h1>Countdown: ${c}</h1>`;if(c<=0){clearInterval(t);cb();}},1000);} 
+
+let luckyTry=0;
+function luckyIntro(){
+ luckyTry=0;
+ screen.innerHTML='<h1>🎁 Choose a Lucky Box, Bebo 🎁</h1>'+renderBoxes();
+}
+
+function renderBoxes(){let html=''; for(let i=1;i<=6;i++){html+=`<div class='box' onclick='openBox()'>BOX</div>`;} return html;}
+
+function openBox(){pop(); luckyTry++; if(luckyTry<3){screen.innerHTML='<h1>😢 Oops! Try Again, Bebo!</h1>'+renderBoxes();}
+ else{launchConfetti();screen.innerHTML=`<h1>🎉 YOU WON, BEBO! 🎉</h1><h1>🍫 CHOCOLATE 🍫</h1>
+ <input id='nameInput' value='Bebo' style='font-size:26px;padding:10px;'>
+ <br><br><button class='yes' onclick='claimPrize()'>Claim Prize</button>`;}}
+
+function claimPrize(){pop();startCountdown(5, showVideos);} 
+
+function showVideos(){screen.innerHTML=`<h1>I want to ask you something, Bebo... 💌</h1>
+<iframe width='360' height='640' src='https://www.youtube.com/embed/AULhrzzyCR0' allowfullscreen></iframe><br><br>
+<iframe width='360' height='640' src='https://www.youtube.com/embed/2QjtGy_u9gU' allowfullscreen></iframe>
+<h1>💙 FOREVER YOURS 💙</h1>`;}
+
+screen.innerHTML=`<h1>Hi Bebo 💙</h1><h1>Tap START to begin</h1><button class='yes' onclick='startSurprise()'>START</button>`;
+</script>
+</body>
+</html>
